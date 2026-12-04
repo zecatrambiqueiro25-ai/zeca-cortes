@@ -1,51 +1,35 @@
-ZECA CORTES - IMPORTADOR YOUTUBE (BASE DE INTEGRACAO)
+ZECA CORTES — versão com proteção por senha
 
-Requisitos: Node.js 18 ou superior.
+O QUE ESTA VERSÃO FAZ
+- Mostra uma tela de login antes de liberar o site.
+- Protege as páginas e a API do servidor com sessão.
+- Mantém a chave do YouTube no servidor, se você configurar uma.
+- Continua sendo uma base inicial: ainda NÃO faz cortes por IA, download de vídeos nem publicação automática em redes sociais.
 
-1. Instale dependencias:
-   npm install
+IMPORTANTE SOBRE PRIVACIDADE
+- O repositório GitHub atual é público. Não coloque senhas, chaves nem arquivos .env nele.
+- O acesso ao site fica protegido pela senha SITE_PASSWORD configurada nas Environment Variables do Render.
+- A proteção do site não torna o código-fonte do repositório privado. Para esconder o código, mude o repositório para Private no GitHub.
+- Use uma senha exclusiva e não compartilhe com ninguém. Não use sua senha do Google ou do GitHub.
 
-2. Configure a chave da YouTube Data API v3:
-   - Crie/seleciona um projeto no Google Cloud Console.
-   - Ative YouTube Data API v3.
-   - Crie uma chave de API e restrinja-a para uso adequado.
-   - Copie .env.example para .env e coloque a chave em YOUTUBE_API_KEY.
-   - Nao publique a chave no navegador nem compartilhe o arquivo .env.
+CONFIGURAÇÃO NO RENDER
+1. Build Command: npm install
+2. Start Command: npm start
+3. Root Directory: deixe vazio.
+4. Compute: escolha o plano gratuito se estiver disponível para sua conta.
+5. Em Environment Variables, adicione:
+   KEY: SITE_PASSWORD
+   VALUE: uma senha nova, exclusiva e forte escolhida por você.
+6. Adicione outra variável:
+   KEY: SESSION_SECRET
+   VALUE: um texto aleatório longo e difícil de adivinhar. Não reutilize senhas.
+7. Opcional, apenas para consultar dados do YouTube:
+   KEY: YOUTUBE_API_KEY
+   VALUE: sua chave da API do YouTube.
+8. Só então clique em Deploy Web Service.
 
-3. Inicie:
-   npm start
+NUNCA envie valores de senhas ou chaves neste chat nem os coloque no GitHub.
+Se perder o SESSION_SECRET, sessões antigas serão encerradas; basta definir um novo e fazer deploy novamente.
 
-4. Abra http://localhost:3000
-
-O que esta base faz:
-- reconhece URLs comuns de videos YouTube, Shorts e /live/ quando contêm ID de vídeo;
-- mostra o player incorporado;
-- consulta título, canal e duração por videos.list da YouTube Data API.
-
-Limites:
-- Não baixa o arquivo audiovisual.
-- Não acessa lives privadas, vídeos restritos ou conteúdo não incorporável.
-- A API de dados não concede direito de baixar/editar o vídeo.
-- Para cortes, use arquivo próprio/autorizado ou uma integração que disponibilize o conteúdo com permissão.
-- Este projeto ainda não está hospedado/publicado na internet.
-
-REGRA DE QUANTIDADE DE CORTES:
-- Configuração padrão: até 10 cortes por vídeo.
-- A IA deve retornar entre 1 e 10 cortes, conforme os momentos realmente aproveitáveis.
-- Não preencher a quantidade com cortes repetidos ou fracos.
-- Critérios planejados: relevância do trecho, clareza de áudio, contexto completo, gancho inicial, final coerente e não duplicação.
-- A interface mostra a configuração, mas o algoritmo de seleção e renderização ainda precisa ser implementado no backend.
-
-CORRECAO DO PLAYER / ERRO 153:
-- A pagina agora define Referrer-Policy strict-origin-when-cross-origin.
-- O iframe define referrerpolicy e usa a origem HTTPS/HTTP da pagina.
-- Isso corrige a causa comum do erro 153 em sites hospedados com dominio real.
-- Se abrir o HTML diretamente como arquivo local ou dentro de WebView sem origem, o YouTube ainda pode bloquear o player. Nesse caso, hospede a pagina em HTTPS ou configure a WebView nativamente conforme a documentacao do YouTube.
-- O servidor agora oferece GET /api/health para verificar se esta ativo.
-- A API de metadados ainda exige YOUTUBE_API_KEY no ambiente do servidor.
-EXECUCAO:
-  npm install
-  (configure YOUTUBE_API_KEY)
-  npm start
-  abra http://localhost:3000
-Nao abra public/index.html diretamente pelo gerenciador de arquivos, pois assim as rotas /api nao existem.
+OBSERVAÇÃO
+O plano gratuito pode suspender o serviço após períodos sem uso e pode ter limites. O armazenamento de sessão desta versão usa a memória do processo; em reinicializações, será necessário entrar novamente.
