@@ -4,9 +4,9 @@
 <style>
 :root{--bg:#0b0d14;--p:#151b29;--line:#2b354b;--txt:#f5f6fc;--muted:#a5aec1;--purple:#a58aff;--green:#5bddaa}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#29204a,transparent 35%),var(--bg);color:var(--txt);font:15px system-ui,Arial}
-header,main{max-width:1000px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}.logo{font-weight:900;font-size:22px}.logo span{color:var(--purple)}main{padding-top:36px}h1{font-size:clamp(30px,5vw,46px);margin-bottom:8px}.muted{color:var(--muted);line-height:1.5}.card{background:var(--p);border:1px solid var(--line);border-radius:17px;padding:20px;margin:18px 0}.row{display:flex;gap:10px;flex-wrap:wrap}input{flex:1;min-width:220px;background:#0c1220;color:white;border:1px solid var(--line);border-radius:10px;padding:13px}.btn{background:var(--purple);border:0;border-radius:10px;padding:13px 17px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5}#status{margin-top:14px;color:var(--green);white-space:pre-wrap}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:16px;display:none}.meta{display:none;margin-top:14px}.tag{display:inline-block;padding:5px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:12px}.note{background:#101827;padding:12px;border-radius:10px;color:var(--muted);font-size:13px}
+header,main{max-width:1000px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.logo{font-weight:900;font-size:22px}.logo span{color:var(--purple)}main{padding-top:36px}h1{font-size:clamp(30px,5vw,46px);margin-bottom:8px}.muted{color:var(--muted);line-height:1.5}.card{background:var(--p);border:1px solid var(--line);border-radius:17px;padding:20px;margin:18px 0}.row{display:flex;gap:10px;flex-wrap:wrap}input{flex:1;min-width:220px;background:#0c1220;color:white;border:1px solid var(--line);border-radius:10px;padding:13px}.btn{background:var(--purple);border:0;border-radius:10px;padding:13px 17px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5}#status{margin-top:14px;color:var(--green);white-space:pre-wrap}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:16px;display:none}.meta{display:none;margin-top:14px}.tag{display:inline-block;padding:5px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:12px}.note{background:#101827;padding:12px;border-radius:10px;color:var(--muted);font-size:13px}.logout{background:transparent;color:#f5f6fc;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 </style>
-<header><div class="logo">ZECA <span>CORTES</span></div><span class="tag">IMPORTADOR • BETA</span></header>
+<header><div class="logo">ZECA <span>CORTES</span></div><div class="row" style="align-items:center"><span class="tag">ÁREA PRIVADA</span><button class="logout" id="logout">Sair</button></div></header>
 <main><h1>Importar vídeo por link</h1><p class="muted">Cole um link do YouTube. O sistema identifica o vídeo e tenta buscar os metadados públicos pela API oficial. A prévia usa o player incorporado.</p>
 <section class="card">
 <h2>Link do vídeo</h2><div class="row"><input id="url" placeholder="https://youtu.be/..." autocomplete="url"><button class="btn" id="check">Verificar link</button></div>
@@ -19,7 +19,7 @@ header,main{max-width:1000px;margin:auto;padding:20px}header{display:flex;justif
 <select id="maxCuts" style="max-width:150px"><option>3</option><option>5</option><option selected>10</option></select></div>
 <p class="note">A IA deverá avaliar duração, clareza do áudio, contexto, começo e fim do assunto, momentos interessantes e ausência de repetição. Ela poderá entregar de 1 a 10 cortes, conforme a qualidade e a quantidade de momentos aproveitáveis.</p>
 </section>
-<section class="card"><h2>Próxima etapa: edição</h2><p class="muted">Esta versão verifica o link, consulta metadados quando a chave da API estiver configurada e mostra a prévia. A regra de até 10 cortes está definida na interface, mas a análise real por IA, a seleção dos trechos e a renderização ainda precisam ser conectadas ao servidor. Para editar, use um arquivo próprio ou autorizado.</p></section>
+<section class="card"><h2>Próxima etapa: edição</h2><p class="muted">Esta versão protege o acesso com senha, verifica links e consulta metadados quando a chave da API estiver configurada. A análise real por IA, a seleção dos trechos e a renderização ainda precisam ser conectadas ao servidor. Use apenas vídeos próprios ou para os quais tenha autorização.</p></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -33,15 +33,18 @@ function getYoutubeId(raw){
   return id && /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
  }catch{return null}
 }
+$('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.replace('/login');};
 $('check').onclick=async()=>{
  const id=getYoutubeId($('url').value);$('meta').style.display='none';$('player').style.display='none';
  if(!id){$('status').textContent='Link não reconhecido. Cole um endereço válido de vídeo do YouTube.';return}
  $('status').textContent='Link reconhecido. Preparando prévia e consultando o servidor...';
- $('watchLink').href='https://www.youtube.com/watch?v='+id;$('watchLink').hidden=false;\n $('player').src='https://www.youtube.com/embed/'+id+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);
+ $('watchLink').href='https://www.youtube.com/watch?v='+id;$('watchLink').hidden=false;
+ $('player').src='https://www.youtube.com/embed/'+id+'?enablejsapi=1&origin='+encodeURIComponent(location.origin);
  $('player').style.display='block';$('meta').style.display='block';
  try{
   const r=await fetch('/api/youtube/video/'+id);
   const data=await r.json();
+  if(r.status===401){location.replace('/login');return}
   if(!r.ok)throw new Error(data.error||'Não foi possível consultar os metadados.');
   $('title').textContent=data.title||'Vídeo do YouTube';
   const mins=data.durationSeconds!=null?Math.floor(data.durationSeconds/60)+' min '+(data.durationSeconds%60)+' s':'Duração indisponível';
@@ -50,7 +53,7 @@ $('check').onclick=async()=>{
  }catch(e){
   $('title').textContent='Prévia disponível';
   $('details').textContent='Não foi possível consultar título e duração. '+e.message;
-  $('status').textContent='O link foi reconhecido, mas o servidor não respondeu. Abra o projeto pelo servidor (npm start), configure YOUTUBE_API_KEY e acesse pelo endereço http://localhost:3000. Se estiver dentro de um app/WebView, a página precisa ser publicada em HTTPS para fornecer a identificação exigida pelo player.';
+  $('status').textContent='O link foi reconhecido, mas o servidor não conseguiu consultar os metadados. Configure YOUTUBE_API_KEY nas variáveis do Render.';
  }
 };
-</script></main></html>
+</script></html>
